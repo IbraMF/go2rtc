@@ -32,10 +32,19 @@ func NewClient(rawURL string) (*Client, error) {
 }
 
 // NewClientWithTimeout bounds each request, including service discovery.
+// The source's soap_timeout query parameter can override the supplied default.
 func NewClientWithTimeout(rawURL string, timeout time.Duration) (*Client, error) {
 	u, err := url.Parse(rawURL)
 	if err != nil {
 		return nil, err
+	}
+
+	if query := u.Query(); query.Has("soap_timeout") {
+		seconds, parseErr := strconv.ParseUint(query.Get("soap_timeout"), 10, 64)
+		if parseErr != nil || seconds == 0 || seconds > uint64((1<<63-1)/time.Second) {
+			return nil, errors.New("onvif: soap_timeout must be a positive whole number of seconds")
+		}
+		timeout = time.Duration(seconds) * time.Second
 	}
 
 	baseURL := "http://" + u.Host

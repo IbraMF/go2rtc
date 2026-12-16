@@ -15,6 +15,17 @@ streams:
   tapo1: onvif://admin:password@192.168.1.123:2020
 ```
 
+### SOAP request timeout
+
+Set `soap_timeout` in the ONVIF URL query to limit each SOAP request, including
+service discovery and PTZ commands. Use a positive whole number of seconds. Use `#timeout`
+separately for the resulting RTSP connection.
+
+```yaml
+streams:
+  remote: "onvif://admin:password@camera.example.com:8080?soap_timeout=15&rtsp_forwarded_port=8554#timeout=30"
+```
+
 ### Forwarded RTSP ports
 
 When a remote camera's ONVIF and RTSP ports are forwarded through a router, the
